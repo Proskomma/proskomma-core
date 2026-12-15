@@ -284,7 +284,10 @@ const specs = (pt) => [
                 {
                     label: (pt) => labelForScope('spanWithAtts', [pt.tagName]),
                     endedBy: ['endBlock', 'endTag/$tagName$'],
-                    onEnd: (parser) => parser.clearAttributeContext(),
+                    onEnd: (parser) => {
+                        parser.clearAttributeContext();
+                        parser.returnToBaseSequence();
+                    },
                 },
             ],
             during: (parser, pt) => {
