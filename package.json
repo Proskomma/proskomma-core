@@ -41,7 +41,7 @@
   "homepage": "https://github.com/Proskomma/proskomma-core#readme",
   "dependencies": {
     "@babel/preset-env": "^7.20.2",
-    "@graphql-tools/schema": "^9.0.3",
+    "@graphql-tools/schema": "^11.0.10",
     "async-mutex": "^0.4.0",
     "base-64": "^1.0.0",
     "base64-js": "^1.5.1",
