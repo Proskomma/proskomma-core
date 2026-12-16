@@ -51,6 +51,9 @@ const Parser = class {
             parentSequence: null,
             baseSequenceType: 'main',
             inlineSequenceType: null,
+            // Saved {sequence, parentSequence, inlineSequenceType} for each open inline sequence,
+            // so nested inline sequences (eg \fig inside \f) return to the right place
+            inlineStack: [],
             attributeContext: null,
             spanAttributeContext: null,
             milestoneAttributeContext: null,
@@ -113,6 +116,11 @@ const Parser = class {
                     );
                 }
             } else if (spec.parser.inlineSequenceType) {
+                this.current.inlineStack.push({
+                    sequence: this.current.sequence,
+                    parentSequence: this.current.parentSequence,
+                    inlineSequenceType: this.current.inlineSequenceType,
+                });
                 this.current.inlineSequenceType = spec.parser.inlineSequenceType;
                 this.current.parentSequence = this.current.sequence;
 
@@ -450,9 +458,18 @@ const Parser = class {
     }
 
     returnToBaseSequence() {
-        this.current.inlineSequenceType = null;
-        this.current.sequence = this.current.parentSequence;
-        this.current.parentSequence = null;
+        // Restore the state saved when the inline sequence was opened, so an enclosing
+        // inline sequence (eg a footnote around a figure) is still the current one
+        const saved = this.current.inlineStack.pop();
+        if (saved) {
+            this.current.sequence = saved.sequence;
+            this.current.parentSequence = saved.parentSequence;
+            this.current.inlineSequenceType = saved.inlineSequenceType;
+        } else {
+            this.current.inlineSequenceType = null;
+            this.current.sequence = this.current.parentSequence;
+            this.current.parentSequence = null;
+        }
     }
 
     openNewScopes(parserSpec, pt) {
